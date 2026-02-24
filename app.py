@@ -396,12 +396,16 @@ with col_right:
         tab1, tab2 = st.tabs(["📊 スコア", "📝 文字起こし"])
 
         with tab1:
+            import re
+            score_match = re.search(r'総合スコア[^\d]*([1-5](?:\.\d)?)', score_result)
+            if not score_match:
+                score_match = re.search(r'(?:^|\n)\s*([1-5](?:\.\d)?)\s*(?:/\s*5)?', score_result)
+            overall_score = score_match.group(1) if score_match else "—"
+
             st.markdown(f"""
             <div class="card">
                 <div class="score-label">総合スコア</div>
-                <div class="score-badge">
-                    {"".join([c for c in score_result[:40] if c.isdigit() or c == '.'][:3]) or "—"}
-                </div>
+                <div class="score-badge">{overall_score}</div>
                 <div class="score-label" style="margin-top:0.3rem;">/ 5</div>
             </div>
             """, unsafe_allow_html=True)
